@@ -73,7 +73,8 @@ def clamp(v, a, b):
 # =========================
 try:
     RESULT_FILE = f"{BASE_PATH}/visual_result.py"
-    ENDING_FILE = f"{BASE_PATH}/GALA_FINAL.py"
+    # File gala thật trong repo là "GALA-FINAL.py"
+    ENDING_FILE = f"{BASE_PATH}/GALA-FINAL.py"
     sfx_type = pygame.mixer.Sound(f"{BASE_PATH}/thoại chạy.wav")
     sfx_type.set_volume(0.25)
     typing_channel = pygame.mixer.Channel(1)
