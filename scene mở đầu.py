@@ -571,11 +571,6 @@ def draw_mission_select_scene():
         ("Quét lá",   "QUET_LA",   box.x + 405, box.y + 160),
     ]
 
-    # ✅ Anti-stuck: nếu selected_task đang là key của scene khác thì reset
-    valid_keys = {k for _, k, _, _ in task_data}
-    if selected_task not in valid_keys:
-        selected_task = "DIEM_DANH"
-
     clickable_tasks = [] # Danh sách chứa Rect để click
 
     for text, key, x, y in task_data:
@@ -752,14 +747,9 @@ def draw_class_monitor_mission_select():
 
     task_data = [
         ("Lắp súng", "LAP_SUNG", box.x + 55,  box.y + 180),
-        ("Nội vụ",   "NOI_VU",   box.x + 225, box.y + 180),
+        ("Điểm danh",   "NOI_VU",   box.x + 225, box.y + 180),
         ("3 môn PH", "3_MON_PH", box.x + 405, box.y + 180),
     ]
-
-    # ✅ Anti-stuck: auto chọn task đầu tiên chưa hoàn thành
-    valid_keys = {k for _, k, _, _ in task_data}
-    if (selected_task not in valid_keys) or class_monitor_tasks_done.get(selected_task, False):
-        selected_task = next((k for _, k, _, _ in task_data if not class_monitor_tasks_done.get(k, False)), None)
 
     clickable = []
 
@@ -911,10 +901,6 @@ while running:
                 # 2. Click nút LÀM
                 if current_btn_do and current_btn_do.collidepoint(mx, my):
                     click_channel.play(sfx_click)
-
-                    # ✅ Anti-stuck: nếu chưa chọn thì mặc định task đầu tiên
-                    if selected_task not in ("DIEM_DANH", "NHO_CO", "QUET_LA"):
-                        selected_task = "DIEM_DANH"
 
                     if selected_task == "DIEM_DANH":
                         subprocess.Popen(["python3", f"{BASE_PATH}/ĐIỂM DANH FINAL.py"])
@@ -1071,13 +1057,6 @@ while running:
 
                     # ==== CHƯA XONG → CHƠI MINI GAME ====
                     if not all(class_monitor_tasks_done.values()):
-                        # ✅ Anti-stuck: nếu chưa chọn task thì auto chọn task đầu tiên chưa xong
-                        if selected_task not in ("LAP_SUNG", "NOI_VU", "3_MON_PH") or class_monitor_tasks_done.get(selected_task, False):
-                            for k in ("LAP_SUNG", "NOI_VU", "3_MON_PH"):
-                                if not class_monitor_tasks_done.get(k, False):
-                                    selected_task = k
-                                    break
-
                         if selected_task == "LAP_SUNG":
                             subprocess.Popen(["python3", f"{BASE_PATH}/mini_lap_sung.py"])
                             class_monitor_tasks_done["LAP_SUNG"] = True
@@ -1089,14 +1068,6 @@ while running:
                         elif selected_task == "3_MON_PH":
                             subprocess.Popen(["python3", f"{BASE_PATH}/mini_3_mon_ph.py"])
                             class_monitor_tasks_done["3_MON_PH"] = True
-
-                        # ✅ Auto nhảy qua task tiếp theo (đỡ phải chọn lại)
-                        for k in ("LAP_SUNG", "NOI_VU", "3_MON_PH"):
-                            if not class_monitor_tasks_done.get(k, False):
-                                selected_task = k
-                                break
-                        else:
-                            selected_task = None
 
                     # ==== ĐÃ XONG → BÁO CÁO ====
                     else:
