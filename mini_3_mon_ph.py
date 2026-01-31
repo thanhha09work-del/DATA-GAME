@@ -1,10 +1,14 @@
 import pygame
 import sys
 import random
+from pathlib import Path
 
 # ================= KHỞI TẠO =================
 pygame.init()
 pygame.mixer.init()  # Khởi tạo bộ trộn âm thanh
+
+# ================= PATHS (portable) =================
+BASE_PATH = str(Path(__file__).resolve().parent)
 
 WIDTH, HEIGHT = 1200, 800
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
@@ -12,7 +16,7 @@ pygame.display.set_caption("HỘI THAO QUÂN SỰ: QUẢN LÝ THI ĐUA")
 clock = pygame.time.Clock()
 
 # ================= NHẠC NỀN =================
-BG_MUSIC_PATH = "/Users/thanhha/Documents/data soldier.../start bg.mp3"
+BG_MUSIC_PATH = f"{BASE_PATH}/start bg.mp3"
 
 try:
     pygame.mixer.music.load(BG_MUSIC_PATH)
@@ -24,9 +28,9 @@ except Exception as e:
 # ================= TÀI NGUYÊN ÂM THANH =================
 try:
     # Load các file sound từ máy của bạn
-    click_snd = pygame.mixer.Sound("/Users/thanhha/Documents/data soldier.../click.wav")
-    win_snd = pygame.mixer.Sound("/Users/thanhha/Documents/data soldier.../chọn đúng.wav.wav")
-    wrong_snd = pygame.mixer.Sound("/Users/thanhha/Documents/data soldier.../game/wrong.wav.mp3")
+    click_snd = pygame.mixer.Sound(f"{BASE_PATH}/click.wav")
+    win_snd = pygame.mixer.Sound(f"{BASE_PATH}/chọn đúng.wav.wav")
+    wrong_snd = pygame.mixer.Sound(f"{BASE_PATH}/game/wrong.wav.mp3")
     # Điều chỉnh âm lượng nếu cần (0.0 đến 1.0)
     click_snd.set_volume(0.6)
     win_snd.set_volume(0.8)
@@ -52,7 +56,7 @@ font_lg = pygame.font.SysFont("Arial", 60, bold=True)
 
 # ================= TÀI NGUYÊN HÌNH ẢNH =================
 try:
-    bg = pygame.image.load("/Users/thanhha/Documents/data soldier.../ban1.jpg").convert()
+    bg = pygame.image.load(f"{BASE_PATH}/ban1.jpg").convert()
     bg = pygame.transform.scale(bg, (WIDTH, HEIGHT))
 except:
     bg = pygame.Surface((WIDTH, HEIGHT))

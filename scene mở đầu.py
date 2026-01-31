@@ -3,6 +3,12 @@ import sys
 import subprocess
 import math
 import os
+from pathlib import Path
+
+# =========================
+# PATHS (portable, no hardcoded user paths)
+# =========================
+BASE_PATH = str(Path(__file__).resolve().parent)
 # =========================
 # CẤU HÌNH CHUNG
 # =========================
@@ -66,8 +72,6 @@ def clamp(v, a, b):
 # SOUND SYSTEM
 # =========================
 try:
-    # ⚠️ LƯU Ý: Đảm bảo đường dẫn này chính xác trên máy bạn
-    BASE_PATH = "/Users/thanhha/Documents/data soldier..."
     RESULT_FILE = f"{BASE_PATH}/visual_result.py"
     ENDING_FILE = f"{BASE_PATH}/GALA_FINAL.py"
     sfx_type = pygame.mixer.Sound(f"{BASE_PATH}/thoại chạy.wav")
@@ -83,9 +87,9 @@ try:
     sfx_chatter = pygame.mixer.Sound(f"{BASE_PATH}/chatter.wav")
     sfx_chatter.set_volume(0.35)
     chatter_channel = pygame.mixer.Channel(3)
-    TITLE_MUSIC_PATH ="/Users/thanhha/Documents/data soldier.../start bg.mp3"
-    GAMEPLAY_MUSIC_PATH = "/Users/thanhha/Documents/data soldier.../nền sau start.mp3"
-    LEVELUP_MUSIC_PATH = "/Users/thanhha/Documents/data soldier.../LEVELUP.mp3"
+    TITLE_MUSIC_PATH = f"{BASE_PATH}/start bg.mp3"
+    GAMEPLAY_MUSIC_PATH = f"{BASE_PATH}/nền sau start.mp3"
+    LEVELUP_MUSIC_PATH = f"{BASE_PATH}/LEVELUP.mp3"
     current_music = None
     # Tạm thời dùng click nếu chưa có file levelup
     sfx_levelup = sfx_click

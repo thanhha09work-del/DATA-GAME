@@ -2,6 +2,7 @@ import pygame
 import sys
 import json
 import os
+from pathlib import Path
 # ================= KHỞI TẠO TỐI ƯU =================
 pygame.mixer.pre_init(44100, -16, 2, 512)
 pygame.init()
@@ -13,6 +14,9 @@ pygame.display.set_caption("TACTICAL ANALYSIS SYSTEM v2.0 - PRO")
 clock = pygame.time.Clock()
 
 RESULT_FILE = "visual_result.json"
+
+# ================= PATHS (portable) =================
+BASE_PATH = str(Path(__file__).resolve().parent)
 
 # ================= BẢNG MÀU STYLE HIỆN ĐẠI =================
 WHITE = (255, 255, 255)
@@ -37,14 +41,14 @@ font_pixel = pygame.font.SysFont("Segoe UI", 24, bold=True)
 
 # ================= TÀI NGUYÊN =================
 try:
-    yard_bg = pygame.transform.scale(pygame.image.load("/Users/thanhha/Documents/data soldier.../game/yard.png.png"), (WIDTH, HEIGHT)).convert()
-    teacher_img = pygame.transform.scale(pygame.image.load("/Users/thanhha/Documents/data soldier.../game/bttg.png.png"), (250, 300)).convert_alpha()
-    leader_img = pygame.transform.scale(pygame.image.load("/Users/thanhha/Documents/data soldier.../game/lớp trưởng.png.png"), (250, 300)).convert_alpha()
+    yard_bg = pygame.transform.scale(pygame.image.load(f"{BASE_PATH}/game/yard.png.png"), (WIDTH, HEIGHT)).convert()
+    teacher_img = pygame.transform.scale(pygame.image.load(f"{BASE_PATH}/game/bttg.png.png"), (250, 300)).convert_alpha()
+    leader_img = pygame.transform.scale(pygame.image.load(f"{BASE_PATH}/game/lớp trưởng.png.png"), (250, 300)).convert_alpha()
     
-    click_sound = pygame.mixer.Sound("/Users/thanhha/Documents/data soldier.../click.wav")
-    correct_sound = pygame.mixer.Sound("/Users/thanhha/Documents/data soldier.../chọn đúng.wav.wav")
-    wrong_sound = pygame.mixer.Sound("/Users/thanhha/Documents/data soldier.../game/wrong.wav.mp3")
-    voice_talk = pygame.mixer.Sound("/Users/thanhha/Documents/data soldier.../thoại chạy.wav")
+    click_sound = pygame.mixer.Sound(f"{BASE_PATH}/click.wav")
+    correct_sound = pygame.mixer.Sound(f"{BASE_PATH}/chọn đúng.wav.wav")
+    wrong_sound = pygame.mixer.Sound(f"{BASE_PATH}/game/wrong.wav.mp3")
+    voice_talk = pygame.mixer.Sound(f"{BASE_PATH}/thoại chạy.wav")
 except:
     yard_bg = pygame.Surface((WIDTH, HEIGHT)); yard_bg.fill((30,30,30))
     teacher_img = pygame.Surface((300, 420)); leader_img = pygame.Surface((300, 420))

@@ -1,10 +1,15 @@
 import pygame
 import sys
 import random
+import os
+from pathlib import Path
 
 # ================== KHỞI TẠO ==================
 pygame.init()
 pygame.mixer.init()
+
+# ================== PATHS (portable) ==================
+BASE_PATH = str(Path(__file__).resolve().parent)
 
 # ================== CẤU HÌNH KHUNG HÌNH ==================
 WIDTH, HEIGHT = 1200, 800
@@ -25,17 +30,17 @@ GRAY_BG, GRAY_INPUT, SHADOW = (240, 240, 240), (220, 220, 220), (40, 40, 40)
 RED_ERROR = (200, 30, 30)
 
 # ================== LOAD TÀI NGUYÊN ==================
-BGM_PATH = "/Users/thanhha/Documents/data soldier.../start bg.mp3"
+BGM_PATH = f"{BASE_PATH}/start bg.mp3"
 def load_assets():
     try:
-        s_raw = pygame.image.load("/Users/thanhha/Documents/data soldier.../đồ họa/phu1.png").convert_alpha()
-        lt_raw = pygame.image.load("/Users/thanhha/Documents/data soldier.../đồ họa/lt.png").convert_alpha()
-        tp_raw = pygame.image.load("/Users/thanhha/Documents/data soldier.../đồ họa/nhan.png").convert_alpha()
-        bg = pygame.image.load("/Users/thanhha/Documents/data soldier.../đồ họa/sân.png").convert()
+        s_raw = pygame.image.load(f"{BASE_PATH}/đồ họa/phu1.png").convert_alpha()
+        lt_raw = pygame.image.load(f"{BASE_PATH}/đồ họa/lt.png").convert_alpha()
+        tp_raw = pygame.image.load(f"{BASE_PATH}/đồ họa/nhan.png").convert_alpha()
+        bg = pygame.image.load(f"{BASE_PATH}/đồ họa/sân.png").convert()
         bg = pygame.transform.scale(bg, (WIDTH, HEIGHT))
-        type_snd = pygame.mixer.Sound("/Users/thanhha/Documents/data soldier.../thoại chạy.wav")
-        pop_snd = pygame.mixer.Sound("/Users/thanhha/Documents/data soldier.../click.wav")
-        win_snd = pygame.mixer.Sound("/Users/thanhha/Documents/data soldier.../chọn đúng.wav.wav")
+        type_snd = pygame.mixer.Sound(f"{BASE_PATH}/thoại chạy.wav")
+        pop_snd = pygame.mixer.Sound(f"{BASE_PATH}/click.wav")
+        win_snd = pygame.mixer.Sound(f"{BASE_PATH}/chọn đúng.wav.wav")
         type_snd.set_volume(0.5); pop_snd.set_volume(0.8); win_snd.set_volume(0.7)
     except:
         s_raw = lt_raw = tp_raw = pygame.Surface((100, 200))

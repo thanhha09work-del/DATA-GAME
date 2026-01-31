@@ -2,6 +2,7 @@ import pygame
 import sys
 import random
 import math
+from pathlib import Path
 
 # ================= KHỞI TẠO =================
 
@@ -29,33 +30,36 @@ font_guide = pygame.font.SysFont("Segoe UI", 22, bold=True)
 font_speech = pygame.font.SysFont("Segoe UI", 26, bold=True)
 font_mission = pygame.font.SysFont("Segoe UI", 60, bold=True)
 font_sub_mission = pygame.font.SysFont("Segoe UI", 24, bold=True)
+
+# ================= PATHS (portable) =================
+BASE_PATH = str(Path(__file__).resolve().parent)
 # ================= LOAD TÀI NGUYÊN =================
 try:
     bg_img = pygame.transform.scale(
-        pygame.image.load("/Users/thanhha/Documents/data soldier.../game/soil2.png.png"),
+        pygame.image.load(f"{BASE_PATH}/game/soil2.png.png"),
         (WIDTH, HEIGHT)
     )
 
-    player_img_raw = pygame.image.load("/Users/thanhha/Documents/data soldier.../game/girl.png.png")
+    player_img_raw = pygame.image.load(f"{BASE_PATH}/game/girl.png.png")
     player_img = pygame.transform.scale(player_img_raw, (220, 300))
     player_icon = pygame.transform.scale(player_img_raw, (220, 300))
 
     grass_img = pygame.image.load(
-        "/Users/thanhha/Documents/data soldier.../cỏ.png.png"
+        f"{BASE_PATH}/cỏ.png.png"
     ).convert_alpha()
 
     teacher_img = pygame.transform.scale(
-        pygame.image.load("/Users/thanhha/Documents/data soldier.../game/bttg.png.png"),
+        pygame.image.load(f"{BASE_PATH}/game/bttg.png.png"),
         (220, 300)
     )
 
-    pull_sound = pygame.mixer.Sound("/Users/thanhha/Documents/data soldier.../game/nhổ cỏ.mp3.mp3")
+    pull_sound = pygame.mixer.Sound(f"{BASE_PATH}/game/nhổ cỏ.mp3.mp3")
     pull_sound.set_volume(0.4)
 
-    type_sound = pygame.mixer.Sound("/Users/thanhha/Documents/data soldier.../thoại chạy.wav")
+    type_sound = pygame.mixer.Sound(f"{BASE_PATH}/thoại chạy.wav")
     type_sound.set_volume(0.6)
 
-    win_sound = pygame.mixer.Sound("/Users/thanhha/Documents/data soldier.../game/chọn đúng.wav.wav")
+    win_sound = pygame.mixer.Sound(f"{BASE_PATH}/game/chọn đúng.wav.wav")
     win_sound.set_volume(0.2)
 
 except Exception as e:
@@ -63,7 +67,7 @@ except Exception as e:
     pygame.quit()
     sys.exit()
 # ================= NHẠC NỀN =================
-bg_music_path = "/Users/thanhha/Documents/data soldier.../start bg.mp3"
+bg_music_path = f"{BASE_PATH}/start bg.mp3"
 
 try:
     pygame.mixer.music.load(bg_music_path)
