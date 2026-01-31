@@ -9,6 +9,13 @@ from pathlib import Path
 # PATHS (portable, no hardcoded user paths)
 # =========================
 BASE_PATH = str(Path(__file__).resolve().parent)
+
+# =========================
+# DEV SHORTCUTS (test nhanh)
+# Bật bằng: DEV_MODE=1 python3 "scene mở đầu.py"
+# hoặc:     python3 "scene mở đầu.py" --dev
+# =========================
+DEV_MODE = ("--dev" in sys.argv) or (os.environ.get("DEV_MODE") == "1")
 # =========================
 # CẤU HÌNH CHUNG
 # =========================
@@ -697,7 +704,9 @@ def draw_class_monitor_level_up_ui():
     footer_text = "Nhấn phím SPACE để bắt đầu nhiệm vụ."
     guide = FONT_NORMAL_BOLD.render(footer_text, True, BLACK)
     screen.blit(guide, (panel_rect.centerx - guide.get_width() // 2, panel_rect.bottom - 60))
+
 def draw_class_monitor_mission_select():
+    global selected_task
     screen.blit(levelup_bg, (0, 0))
     overlay = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
     overlay.fill((0, 0, 0, 40))
@@ -740,6 +749,10 @@ def draw_class_monitor_mission_select():
         ("Nội vụ",   "NOI_VU",   box.x + 225, box.y + 180),
         ("3 môn PH", "3_MON_PH", box.x + 405, box.y + 180),
     ]
+
+    # ✅ Anti-stuck: auto chọn task đầu tiên chưa hoàn thành
+    if (selected_task is None) or class_monitor_tasks_done.get(selected_task, False):
+        selected_task = next((k for _, k, _, _ in task_data if not class_monitor_tasks_done.get(k, False)), None)
 
     clickable = []
 
@@ -920,6 +933,47 @@ while running:
                         scene = MISSION_SELECT_SCENE
         # --- XỬ LÝ PHÍM BẤM ---
         if event.type == pygame.KEYDOWN:
+            # =========================
+            # DEV HOTKEYS (chỉ bật khi DEV_MODE=1 hoặc --dev)
+            # =========================
+            if DEV_MODE:
+                # Đảm bảo có tên để UI không bị trống
+                if player_name.strip() == "":
+                    player_name = "DEV"
+
+                # F6: nhảy thẳng tới chọn nhiệm vụ
+                if event.key == pygame.K_F6:
+                    scene = MISSION_SELECT_SCENE
+
+                # F7: max skills + mở bảng kỹ năng (để bấm HOÀN THÀNH)
+                elif event.key == pygame.K_F7:
+                    skills["define"] = MAX_EXP
+                    skills["collect"] = MAX_EXP
+                    skills["clean"] = MAX_EXP
+                    scene = SKILL_SCENE
+
+                # F8: nhảy thẳng tới màn "BÁO CÁO" (đánh dấu 3 task đã xong)
+                elif event.key == pygame.K_F8:
+                    class_monitor_tasks_done["LAP_SUNG"] = True
+                    class_monitor_tasks_done["NOI_VU"] = True
+                    class_monitor_tasks_done["3_MON_PH"] = True
+                    scene = CLASS_MONITOR_MISSION_SELECT
+
+                # F9: giả lập WIN của visual để test nhánh cuối (poll -> gala)
+                elif event.key == pygame.K_F9:
+                    try:
+                        with open(RESULT_FILE, "w", encoding="utf-8") as f:
+                            f.write('RESULT = "WIN"')
+                    except Exception as e:
+                        print("DEV: không ghi được visual_result:", e)
+                    waiting_visual = True
+
+                # F10: mở thẳng gala (bỏ qua poll)
+                elif event.key == pygame.K_F10:
+                    subprocess.Popen(["python3", ENDING_FILE])
+                    pygame.quit()
+                    sys.exit()
+
             # Start Screen logic
             if scene == START_SCREEN:
                 if event.key == pygame.K_BACKSPACE: player_name = player_name[:-1]
@@ -1006,6 +1060,12 @@ while running:
 
                     # ==== CHƯA XONG → CHƠI MINI GAME ====
                     if not all(class_monitor_tasks_done.values()):
+                        # ✅ Anti-stuck: nếu chưa chọn task thì auto chọn task đầu tiên chưa xong
+                        if selected_task is None or class_monitor_tasks_done.get(selected_task, False):
+                            for k in ("LAP_SUNG", "NOI_VU", "3_MON_PH"):
+                                if not class_monitor_tasks_done.get(k, False):
+                                    selected_task = k
+                                    break
 
                         if selected_task == "LAP_SUNG":
                             subprocess.Popen(["python3", f"{BASE_PATH}/mini_lap_sung.py"])
@@ -1018,6 +1078,14 @@ while running:
                         elif selected_task == "3_MON_PH":
                             subprocess.Popen(["python3", f"{BASE_PATH}/mini_3_mon_ph.py"])
                             class_monitor_tasks_done["3_MON_PH"] = True
+
+                        # ✅ Auto nhảy qua task tiếp theo (đỡ phải chọn lại)
+                        for k in ("LAP_SUNG", "NOI_VU", "3_MON_PH"):
+                            if not class_monitor_tasks_done.get(k, False):
+                                selected_task = k
+                                break
+                        else:
+                            selected_task = None
 
                     # ==== ĐÃ XONG → BÁO CÁO ====
                     else:
