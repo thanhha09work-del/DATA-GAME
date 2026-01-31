@@ -2,6 +2,7 @@ import pygame
 import sys
 import random
 import math
+from pathlib import Path
 
 # ================== AUDIO LOW LATENCY ==================
 pygame.mixer.pre_init(frequency=44100, size=-16, channels=2, buffer=256)
@@ -15,30 +16,63 @@ WHITE, BLACK = (255, 255, 255), (0, 0, 0)
 
 # ================= WINDOW =================
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
-pygame.display.set_caption("Gala Night – Trao Thưởng Pixel White")
+pygame.display.set_caption("Gala Night - Trao Thưởng Pixel White")
 clock = pygame.time.Clock()
 
 # ================= LOAD ASSETS =================
 def load_assets():
     try:
-        bg = pygame.image.load(r"D:\Downloads\gala2.jpg").convert()
-        bg = pygame.transform.scale(bg, (WIDTH, HEIGHT))
-        walk_back = pygame.image.load(r"D:\Downloads\quay.png").convert_alpha()
-        walk_back = pygame.transform.scale(walk_back, (120, 220))
-        stand_front = pygame.image.load(r"D:\Downloads\nhan.png").convert_alpha()
-        stand_front = pygame.transform.scale(stand_front, (120, 220))
-        award = pygame.image.load(r"D:\Downloads\thưởng.png").convert_alpha()
-        award = pygame.transform.scale(award, (120, 200))
-        
-        portrait = pygame.image.load(r"D:\Downloads\bttg.png").convert_alpha()
-        portrait = pygame.transform.scale(portrait, (160, 200))
+        base = Path(__file__).resolve().parent
 
-        victory_snd = pygame.mixer.Sound(r"D:\Downloads\victory-chime-366449.mp3")
+        def pick(*rel_candidates: str) -> str:
+            for rel in rel_candidates:
+                p = base / rel
+                if p.exists():
+                    return str(p)
+            raise FileNotFoundError(f"Missing assets. Tried: {rel_candidates}")
+
+        # Ưu tiên dùng assets trong thư mục gala/ (có sẵn trong repo)
+        bg_path = pick(
+            "gala/gala.png",
+            "đồ họa/sân.png",
+            "bg_gate.png",
+        )
+        walk_back_path = pick("gala/quay.png", "đồ họa/quay.png")
+        stand_front_path = pick("gala/nhan.png", "đồ họa/nhan.png")
+        award_path = pick("gala/thưởng.png", "đồ họa/thưởng.png")
+        portrait_path = pick("gala/bttg.png", "đồ họa/bttg.png")
+
+        victory_path = pick(
+            "gala/victory-chime-366449.mp3",
+            "LEVELUP.mp3",
+            "start bg.mp3",
+        )
+        # Không thấy file typewriter trong repo → fallback sang thoại chạy.wav
+        type_path = pick(
+            "thoại chạy.wav",
+            "click.wav",
+        )
+
+        bg = pygame.image.load(bg_path).convert()
+        bg = pygame.transform.smoothscale(bg, (WIDTH, HEIGHT))
+
+        walk_back = pygame.image.load(walk_back_path).convert_alpha()
+        walk_back = pygame.transform.smoothscale(walk_back, (120, 220))
+
+        stand_front = pygame.image.load(stand_front_path).convert_alpha()
+        stand_front = pygame.transform.smoothscale(stand_front, (120, 220))
+
+        award = pygame.image.load(award_path).convert_alpha()
+        award = pygame.transform.smoothscale(award, (120, 200))
+
+        portrait = pygame.image.load(portrait_path).convert_alpha()
+        portrait = pygame.transform.smoothscale(portrait, (160, 200))
+
+        victory_snd = pygame.mixer.Sound(victory_path)
         victory_snd.set_volume(0.6)
-        
-        type_snd = pygame.mixer.Sound(r"D:\Downloads\type-writer-53735.mp3")
-        type_snd.set_volume(0.4)
 
+        type_snd = pygame.mixer.Sound(type_path)
+        type_snd.set_volume(0.25)
     except:
         bg = pygame.Surface((WIDTH, HEIGHT)); bg.fill((30, 30, 30))
         walk_back = stand_front = award = portrait = pygame.Surface((100, 200))

@@ -2,12 +2,16 @@ import pygame
 import sys
 import random
 import statistics
+from pathlib import Path
 
 # ================= INIT =================
 pygame.mixer.pre_init(44100, -16, 2, 512)
 pygame.init()
+# ================= PATHS (portable) =================
+BASE_PATH = str(Path(__file__).resolve().parent)
+
 # ================= MUSIC =================
-BG_MUSIC_PATH = "/Users/thanhha/Documents/data soldier.../start bg.mp3"
+BG_MUSIC_PATH = f"{BASE_PATH}/start bg.mp3"
 
 try:
     pygame.mixer.music.load(BG_MUSIC_PATH)
@@ -40,12 +44,12 @@ font_xl = pygame.font.SysFont("Segoe UI", 60, bold=True) # Dành cho bảng Miss
 def load_assets():
     try:
         # Đường dẫn ảnh nền của bạn
-        bg = pygame.image.load("/Users/thanhha/Documents/data soldier.../ban1.jpg").convert() 
+        bg = pygame.image.load(f"{BASE_PATH}/ban1.jpg").convert() 
         bg = pygame.transform.scale(bg, (WIDTH, HEIGHT))
         
-        click_snd = pygame.mixer.Sound("/Users/thanhha/Documents/data soldier.../click.wav")
-        correct_snd = pygame.mixer.Sound("/Users/thanhha/Documents/data soldier.../chọn đúng.wav.wav")
-        wrong_snd = pygame.mixer.Sound("/Users/thanhha/Documents/data soldier.../game/wrong.wav.mp3")
+        click_snd = pygame.mixer.Sound(f"{BASE_PATH}/click.wav")
+        correct_snd = pygame.mixer.Sound(f"{BASE_PATH}/chọn đúng.wav.wav")
+        wrong_snd = pygame.mixer.Sound(f"{BASE_PATH}/game/wrong.wav.mp3")
         
         return bg, click_snd, correct_snd, wrong_snd
     except:

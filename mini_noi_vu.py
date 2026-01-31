@@ -2,10 +2,14 @@ import pygame
 import sys
 import random
 import statistics
+from pathlib import Path
 
 # ================= KHỞI TẠO =================
 pygame.init()
 pygame.mixer.init()
+
+# ================= PATHS (portable) =================
+BASE_PATH = str(Path(__file__).resolve().parent)
 
 WIDTH, HEIGHT = 1200, 800
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
@@ -13,7 +17,7 @@ pygame.display.set_caption("HỆ THỐNG ĐIỂM DANH QUÂN SỰ")
 clock = pygame.time.Clock()
 
 # ================= NHẠC NỀN =================
-BG_MUSIC_PATH = "/Users/thanhha/Documents/data soldier.../start bg.mp3"
+BG_MUSIC_PATH = f"{BASE_PATH}/start bg.mp3"
 
 try:
     pygame.mixer.music.load(BG_MUSIC_PATH)
@@ -38,16 +42,16 @@ font_esc = pygame.font.SysFont("Segoe UI", 22, bold=True)
 
 # ================= TÀI NGUYÊN =================
 try:
-    bg = pygame.image.load("/Users/thanhha/Documents/data soldier.../ban1.jpg").convert()
+    bg = pygame.image.load(f"{BASE_PATH}/ban1.jpg").convert()
     bg = pygame.transform.scale(bg, (WIDTH, HEIGHT))
 except:
     bg = pygame.Surface((WIDTH, HEIGHT))
     bg.fill((60, 60, 60))
 
 # Load âm thanh
-click_s = pygame.mixer.Sound("/Users/thanhha/Documents/data soldier.../click.wav")
-wrong_s = pygame.mixer.Sound("/Users/thanhha/Documents/data soldier.../game/wrong.wav.mp3")
-win_s = pygame.mixer.Sound("/Users/thanhha/Documents/data soldier.../game/chọn đúng.wav.wav")
+click_s = pygame.mixer.Sound(f"{BASE_PATH}/click.wav")
+wrong_s = pygame.mixer.Sound(f"{BASE_PATH}/game/wrong.wav.mp3")
+win_s = pygame.mixer.Sound(f"{BASE_PATH}/game/chọn đúng.wav.wav")
 
 # ================= DỮ LIỆU =================
 rooms_data = []

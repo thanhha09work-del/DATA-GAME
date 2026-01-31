@@ -2,6 +2,7 @@ import pygame
 import sys
 import random
 import math
+from pathlib import Path
 
 # ================== AUDIO LOW LATENCY ==================
 pygame.mixer.pre_init(
@@ -34,8 +35,11 @@ font_name = pygame.font.SysFont("segoe ui", 28, bold=True)
 font_pixel = pygame.font.SysFont("segoe ui", 22, bold=True)
 font_hud = pygame.font.SysFont("Segoe UI", 30, bold=True)
 font_exit = pygame.font.SysFont("Segoe UI", 16, bold=True)
+
+# ================= PATHS (portable) =================
+BASE_PATH = str(Path(__file__).resolve().parent)
 # ================== BACKGROUND MUSIC ==================
-BG_MUSIC_PATH = "/Users/thanhha/Documents/data soldier.../start bg.mp3"
+BG_MUSIC_PATH = f"{BASE_PATH}/start bg.mp3"
 
 try:
     pygame.mixer.music.load(BG_MUSIC_PATH)
@@ -47,23 +51,23 @@ except Exception as e:
 # ================== LOAD ASSETS ==================
 def load_assets():
     try:
-        bg = pygame.image.load("/Users/thanhha/Documents/data soldier.../đồ họa/sân.png").convert()
+        bg = pygame.image.load(f"{BASE_PATH}/đồ họa/sân.png").convert()
         bg = pygame.transform.scale(bg, (WIDTH, HEIGHT))
-        player = pygame.image.load("/Users/thanhha/Documents/data soldier.../đồ họa/nhân2.png").convert_alpha()
+        player = pygame.image.load(f"{BASE_PATH}/đồ họa/nhân2.png").convert_alpha()
         player = pygame.transform.scale(player, (160, 260))
-        leaf = pygame.image.load("/Users/thanhha/Documents/data soldier.../đồ họa/lá.png").convert_alpha()
+        leaf = pygame.image.load(f"{BASE_PATH}/đồ họa/lá.png").convert_alpha()
         leaf = pygame.transform.scale(leaf, (45, 45))
         
-        chihuy_img = pygame.image.load("/Users/thanhha/Documents/data soldier.../đồ họa/bttg.png").convert_alpha()
+        chihuy_img = pygame.image.load(f"{BASE_PATH}/đồ họa/bttg.png").convert_alpha()
         chihuy_img = pygame.transform.scale(chihuy_img, (180, 260))
-        truongphong_img = pygame.image.load("/Users/thanhha/Documents/data soldier.../đồ họa/nhan.png").convert_alpha() 
+        truongphong_img = pygame.image.load(f"{BASE_PATH}/đồ họa/nhan.png").convert_alpha() 
         truongphong_img = pygame.transform.scale(truongphong_img, (180, 260))
 
-        sweep_s = pygame.mixer.Sound("/Users/thanhha/Documents/data soldier.../sweep.mp3")
+        sweep_s = pygame.mixer.Sound(f"{BASE_PATH}/sweep.mp3")
         sweep_s.set_volume(0.55)
-        win_s = pygame.mixer.Sound("/Users/thanhha/Documents/data soldier.../chọn đúng.wav.wav")
+        win_s = pygame.mixer.Sound(f"{BASE_PATH}/chọn đúng.wav.wav")
         win_s.set_volume(0.05)
-        type_s = pygame.mixer.Sound("/Users/thanhha/Documents/data soldier.../thoại chạy.wav")
+        type_s = pygame.mixer.Sound(f"{BASE_PATH}/thoại chạy.wav")
         type_s.set_volume(0.8)
     except:
         bg = pygame.Surface((WIDTH, HEIGHT)); bg.fill((60, 120, 60))

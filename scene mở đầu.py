@@ -3,6 +3,19 @@ import sys
 import subprocess
 import math
 import os
+from pathlib import Path
+
+# =========================
+# PATHS (portable, no hardcoded user paths)
+# =========================
+BASE_PATH = str(Path(__file__).resolve().parent)
+
+# =========================
+# DEV SHORTCUTS (test nhanh)
+# Bật bằng: DEV_MODE=1 python3 "scene mở đầu.py"
+# hoặc:     python3 "scene mở đầu.py" --dev
+# =========================
+DEV_MODE = ("--dev" in sys.argv) or (os.environ.get("DEV_MODE") == "1")
 # =========================
 # CẤU HÌNH CHUNG
 # =========================
@@ -66,10 +79,9 @@ def clamp(v, a, b):
 # SOUND SYSTEM
 # =========================
 try:
-    # ⚠️ LƯU Ý: Đảm bảo đường dẫn này chính xác trên máy bạn
-    BASE_PATH = "/Users/thanhha/Documents/data soldier..."
     RESULT_FILE = f"{BASE_PATH}/visual_result.py"
-    ENDING_FILE = f"{BASE_PATH}/GALA_FINAL.py"
+    # File gala thật trong repo là "GALA-FINAL.py"
+    ENDING_FILE = f"{BASE_PATH}/GALA-FINAL.py"
     sfx_type = pygame.mixer.Sound(f"{BASE_PATH}/thoại chạy.wav")
     sfx_type.set_volume(0.25)
     typing_channel = pygame.mixer.Channel(1)
@@ -83,9 +95,9 @@ try:
     sfx_chatter = pygame.mixer.Sound(f"{BASE_PATH}/chatter.wav")
     sfx_chatter.set_volume(0.35)
     chatter_channel = pygame.mixer.Channel(3)
-    TITLE_MUSIC_PATH ="/Users/thanhha/Documents/data soldier.../start bg.mp3"
-    GAMEPLAY_MUSIC_PATH = "/Users/thanhha/Documents/data soldier.../nền sau start.mp3"
-    LEVELUP_MUSIC_PATH = "/Users/thanhha/Documents/data soldier.../LEVELUP.mp3"
+    TITLE_MUSIC_PATH = f"{BASE_PATH}/start bg.mp3"
+    GAMEPLAY_MUSIC_PATH = f"{BASE_PATH}/nền sau start.mp3"
+    LEVELUP_MUSIC_PATH = f"{BASE_PATH}/LEVELUP.mp3"
     current_music = None
     # Tạm thời dùng click nếu chưa có file levelup
     sfx_levelup = sfx_click
@@ -512,6 +524,7 @@ def draw_level_up_scene_ui():
 # ✅ HÀM VẼ GIAO DIỆN CHỌN NHIỆM VỤ (ĐÃ SỬA MÀU & LOGIC)
 # =========================================================
 def draw_mission_select_scene():
+    global selected_task
     # 1. Vẽ nền
     screen.blit(levelup_bg, (0, 0))
     overlay = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
@@ -692,7 +705,9 @@ def draw_class_monitor_level_up_ui():
     footer_text = "Nhấn phím SPACE để bắt đầu nhiệm vụ."
     guide = FONT_NORMAL_BOLD.render(footer_text, True, BLACK)
     screen.blit(guide, (panel_rect.centerx - guide.get_width() // 2, panel_rect.bottom - 60))
+
 def draw_class_monitor_mission_select():
+    global selected_task
     screen.blit(levelup_bg, (0, 0))
     overlay = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
     overlay.fill((0, 0, 0, 40))
@@ -732,7 +747,7 @@ def draw_class_monitor_mission_select():
 
     task_data = [
         ("Lắp súng", "LAP_SUNG", box.x + 55,  box.y + 180),
-        ("Nội vụ",   "NOI_VU",   box.x + 225, box.y + 180),
+        ("Điểm danh",   "NOI_VU",   box.x + 225, box.y + 180),
         ("3 môn PH", "3_MON_PH", box.x + 405, box.y + 180),
     ]
 
@@ -915,6 +930,47 @@ while running:
                         scene = MISSION_SELECT_SCENE
         # --- XỬ LÝ PHÍM BẤM ---
         if event.type == pygame.KEYDOWN:
+            # =========================
+            # DEV HOTKEYS (chỉ bật khi DEV_MODE=1 hoặc --dev)
+            # =========================
+            if DEV_MODE:
+                # Đảm bảo có tên để UI không bị trống
+                if player_name.strip() == "":
+                    player_name = "DEV"
+
+                # F6: nhảy thẳng tới chọn nhiệm vụ
+                if event.key == pygame.K_F6:
+                    scene = MISSION_SELECT_SCENE
+
+                # F7: max skills + mở bảng kỹ năng (để bấm HOÀN THÀNH)
+                elif event.key == pygame.K_F7:
+                    skills["define"] = MAX_EXP
+                    skills["collect"] = MAX_EXP
+                    skills["clean"] = MAX_EXP
+                    scene = SKILL_SCENE
+
+                # F8: nhảy thẳng tới màn "BÁO CÁO" (đánh dấu 3 task đã xong)
+                elif event.key == pygame.K_F8:
+                    class_monitor_tasks_done["LAP_SUNG"] = True
+                    class_monitor_tasks_done["NOI_VU"] = True
+                    class_monitor_tasks_done["3_MON_PH"] = True
+                    scene = CLASS_MONITOR_MISSION_SELECT
+
+                # F9: giả lập WIN của visual để test nhánh cuối (poll -> gala)
+                elif event.key == pygame.K_F9:
+                    try:
+                        with open(RESULT_FILE, "w", encoding="utf-8") as f:
+                            f.write('RESULT = "WIN"')
+                    except Exception as e:
+                        print("DEV: không ghi được visual_result:", e)
+                    waiting_visual = True
+
+                # F10: mở thẳng gala (bỏ qua poll)
+                elif event.key == pygame.K_F10:
+                    subprocess.Popen(["python3", ENDING_FILE])
+                    pygame.quit()
+                    sys.exit()
+
             # Start Screen logic
             if scene == START_SCREEN:
                 if event.key == pygame.K_BACKSPACE: player_name = player_name[:-1]
@@ -1001,7 +1057,6 @@ while running:
 
                     # ==== CHƯA XONG → CHƠI MINI GAME ====
                     if not all(class_monitor_tasks_done.values()):
-
                         if selected_task == "LAP_SUNG":
                             subprocess.Popen(["python3", f"{BASE_PATH}/mini_lap_sung.py"])
                             class_monitor_tasks_done["LAP_SUNG"] = True
