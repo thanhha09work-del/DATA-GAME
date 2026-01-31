@@ -524,6 +524,7 @@ def draw_level_up_scene_ui():
 # ✅ HÀM VẼ GIAO DIỆN CHỌN NHIỆM VỤ (ĐÃ SỬA MÀU & LOGIC)
 # =========================================================
 def draw_mission_select_scene():
+    global selected_task
     # 1. Vẽ nền
     screen.blit(levelup_bg, (0, 0))
     overlay = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
@@ -569,6 +570,11 @@ def draw_mission_select_scene():
         ("Nhổ cỏ",    "NHO_CO",    box.x + 225, box.y + 160),
         ("Quét lá",   "QUET_LA",   box.x + 405, box.y + 160),
     ]
+
+    # ✅ Anti-stuck: nếu selected_task đang là key của scene khác thì reset
+    valid_keys = {k for _, k, _, _ in task_data}
+    if selected_task not in valid_keys:
+        selected_task = "DIEM_DANH"
 
     clickable_tasks = [] # Danh sách chứa Rect để click
 
@@ -751,7 +757,8 @@ def draw_class_monitor_mission_select():
     ]
 
     # ✅ Anti-stuck: auto chọn task đầu tiên chưa hoàn thành
-    if (selected_task is None) or class_monitor_tasks_done.get(selected_task, False):
+    valid_keys = {k for _, k, _, _ in task_data}
+    if (selected_task not in valid_keys) or class_monitor_tasks_done.get(selected_task, False):
         selected_task = next((k for _, k, _, _ in task_data if not class_monitor_tasks_done.get(k, False)), None)
 
     clickable = []
@@ -904,6 +911,10 @@ while running:
                 # 2. Click nút LÀM
                 if current_btn_do and current_btn_do.collidepoint(mx, my):
                     click_channel.play(sfx_click)
+
+                    # ✅ Anti-stuck: nếu chưa chọn thì mặc định task đầu tiên
+                    if selected_task not in ("DIEM_DANH", "NHO_CO", "QUET_LA"):
+                        selected_task = "DIEM_DANH"
 
                     if selected_task == "DIEM_DANH":
                         subprocess.Popen(["python3", f"{BASE_PATH}/ĐIỂM DANH FINAL.py"])
@@ -1061,7 +1072,7 @@ while running:
                     # ==== CHƯA XONG → CHƠI MINI GAME ====
                     if not all(class_monitor_tasks_done.values()):
                         # ✅ Anti-stuck: nếu chưa chọn task thì auto chọn task đầu tiên chưa xong
-                        if selected_task is None or class_monitor_tasks_done.get(selected_task, False):
+                        if selected_task not in ("LAP_SUNG", "NOI_VU", "3_MON_PH") or class_monitor_tasks_done.get(selected_task, False):
                             for k in ("LAP_SUNG", "NOI_VU", "3_MON_PH"):
                                 if not class_monitor_tasks_done.get(k, False):
                                     selected_task = k
